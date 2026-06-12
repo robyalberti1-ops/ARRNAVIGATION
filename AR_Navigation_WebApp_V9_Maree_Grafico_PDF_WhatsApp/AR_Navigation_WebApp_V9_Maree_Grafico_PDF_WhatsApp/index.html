@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AR Navigation V9</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+<header class="topbar">
+  <img src="assets/ar_logo_transparent.png" alt="AR Navigation" class="logo">
+  <div><h1>AR Navigation</h1><p>Web App nautica per PC e cellulare</p></div>
+</header>
+<nav class="tabs">
+  <button data-page="home" class="active">Home</button>
+  <button data-page="mappe">Mappe</button>
+  <button data-page="rotta">Rotta</button>
+  <button data-page="meteo">Meteo/Venti</button>
+  <button data-page="maree">Maree</button>
+  <button data-page="impostazioni">Impostazioni API</button>
+  <button data-page="fiumi">Fiumi</button>
+  <button data-page="consumi">Consumi</button>
+  <button data-page="diario">Diario</button>
+  <button data-page="foto">Foto GPS</button>
+</nav>
+<main>
+<section id="home" class="page active card"><h2>Benvenuto</h2><p>Versione V9 cumulativa: Web App senza APK, utilizzabile da PC e cellulare aprendo index.html. Include grafico maree e condivisione PDF.</p><button id="installBtn" class="primary hidden">Installa come app</button></section>
+<section id="mappe" class="page card"><h2>Mappe nautiche / mappa navigazione</h2><p>Usa GPS, mappa online e livello nautico OpenSeaMap.</p><div class="actions"><button id="locateBtn">La mia posizione</button><button id="addMarkerBtn">Aggiungi punto</button><button id="toggleSeaMapBtn">Mostra/Nascondi OpenSeaMap</button></div><div id="map"></div><p id="gpsInfo"></p><p class="small">OpenSeaMap aggiunge boe, fari, segnalamenti e informazioni nautiche dove disponibili.</p></section>
+<section id="rotta" class="page card"><h2>Calcolo rotta</h2><p>Puoi inserire le coordinate manualmente oppure scegliere partenza e arrivo cliccando sulla mappa.</p><div class="grid"><label>Lat partenza<input id="lat1" type="number" step="any"></label><label>Lon partenza<input id="lon1" type="number" step="any"></label><label>Lat arrivo<input id="lat2" type="number" step="any"></label><label>Lon arrivo<input id="lon2" type="number" step="any"></label><label>Velocità nodi<input id="knots" type="number" step="any" value="6"></label></div><div class="actions"><button id="routeLocateBtn">Torna alla mia posizione</button><button id="toggleRouteSeaMapBtn">Mostra/Nascondi OpenSeaMap</button><button id="pickStartBtn">Scegli partenza sulla mappa</button><button id="pickEndBtn">Scegli arrivo sulla mappa</button><button onclick="calcRoute()">Calcola distanza e tempo</button></div><div id="routeMap"></div><div id="routeMode" class="small"></div><div id="routeResult" class="result"></div></section>
+<section id="meteo" class="page card"><h2>Meteo e venti reali</h2><p>Usa Open-Meteo per leggere meteo, vento e dati marini senza chiave API.</p><div class="grid"><label>Zona / città<input id="weatherPlace" placeholder="es. Ravenna, Venezia, Genova"></label><label>Direzione vento °<input id="windDeg" type="number" min="0" max="360" value="45"></label><label>Velocità vento nodi<input id="windSpeed" type="number" step="any" value="12"></label></div><div class="actions"><button onclick="getWeatherByPlace()">Meteo dalla zona</button><button onclick="getWeatherMyPosition()">Meteo dalla mia posizione</button><button onclick="showWind()">Mostra vento manuale</button></div><div class="compass"><div id="needle">➤</div><div>N</div></div><div id="windResult" class="result"></div><div id="weatherResult" class="result"></div></section>
+<section id="maree" class="page card"><h2>Maree mondiali - API WorldTides</h2><p>Scegli una zona dal menu, filtra per nome oppure inserisci coordinate manuali. La chiave WorldTides è gestibile dalle Impostazioni API.</p><div class="grid"><label>Filtra zona maree<input id="tideFilter" placeholder="es. Adriatico, Venezia, Miami, Canarie"></label><label>Menu zone maree<select id="tideZoneSelect"><option value="">Caricamento zone...</option></select></label><label>Zona libera<input id="tidePlace" placeholder="es. Venezia, Brest, Miami"></label><label>API Key WorldTides<select id="worldTidesKeySelect"><option value="">Caricamento chiavi...</option></select></label><label>Latitudine<input id="tideLat" type="number" step="any"></label><label>Longitudine<input id="tideLon" type="number" step="any"></label><label>Giorni previsione<input id="tideDays" type="number" min="1" max="7" value="2"></label></div><div class="actions"><button onclick="applySelectedTideZone()">Usa zona selezionata</button><button onclick="tideCoordsFromPlace()">Trova coordinate zona libera</button><button onclick="getTides()">Calcola maree reali</button><button onclick="openApiSettings()">Gestisci API key</button><button onclick="testWorldTidesKey()">Test API</button><button onclick="saveSearch('maree', tidePlace.value)">Salva ricerca</button><button onclick="downloadTidePdf()">Scarica PDF maree</button><button onclick="shareTidePdfWhatsApp()">Condividi PDF WhatsApp</button></div><div id="tideResult" class="result"></div><div class="chartBox"><canvas id="tideChart" width="900" height="420"></canvas></div><div id="tideChartInfo" class="result"></div><div id="mareeList"></div><p class="small">Nota: il menu aiuta a scegliere rapidamente la zona e compila le coordinate. L'API key resta salvata solo nel browser/dispositivo tramite localStorage.</p></section>
+
+<section id="impostazioni" class="page card"><h2>Impostazioni API</h2><p>Gestisci le chiavi usate dall'app. La chiave WorldTides può essere selezionata e salvata sul dispositivo.</p><div class="grid"><label>Chiave WorldTides predefinita<select id="settingsWorldTidesSelect"><option value="">Caricamento...</option></select></label><label>Nome nuova chiave<input id="newApiKeyName" placeholder="es. WorldTides personale"></label><label>Nuova API key<input id="newWorldTidesKey" placeholder="incolla una nuova API key"></label></div><div class="actions"><button onclick="saveSelectedDefaultApiKey()">Salva chiave predefinita</button><button onclick="addWorldTidesApiKey()">Aggiungi nuova chiave</button><button onclick="testWorldTidesKey()">Test WorldTides</button><button onclick="deleteSelectedApiKey()">Elimina chiave selezionata</button></div><div id="apiSettingsResult" class="result"></div><p class="small">La V8 contiene già la chiave inserita nel progetto e permette di aggiungerne altre. Se rigeneri la chiave da WorldTides, aggiungi quella nuova e imposta come predefinita.</p></section>
+<section id="fiumi" class="page card"><h2>Livelli fiumi Italia</h2><input id="riverName" placeholder="es. Po, Reno, Tevere, Adige"><button onclick="saveSearch('fiumi', riverName.value)">Salva fiume</button><div id="fiumiList"></div><p class="small">Collegamento futuro ai dati regionali/protezione civile.</p></section>
+<section id="consumi" class="page card"><h2>Calcolo consumi benzina</h2><div class="grid"><label>Distanza miglia nautiche<input id="fuelMiles" type="number" step="any"></label><label>Consumo litri/ora<input id="fuelLh" type="number" step="any"></label><label>Velocità nodi<input id="fuelKnots" type="number" step="any"></label><label>Carburante extra %<input id="fuelExtra" type="number" step="any" value="20"></label><label>Prezzo €/litro<input id="fuelPrice" type="number" step="any"></label></div><button onclick="calcFuel()">Calcola</button><div id="fuelResult" class="result"></div></section>
+<section id="diario" class="page card"><h2>Diario di bordo</h2><div class="grid"><label>Data<input id="logDate" type="date"></label><label>Titolo<input id="logTitle"></label></div><textarea id="logText" placeholder="Note, problemi, manutenzione, condizioni meteo..."></textarea><button onclick="saveLog()">Salva nota</button><button onclick="exportLogs()">Esporta diario</button><div id="logs"></div></section>
+<section id="foto" class="page card"><h2>Foto con geolocalizzazione</h2><input id="photoInput" type="file" accept="image/*" capture="environment"><button onclick="getPhotoPosition()">Aggiungi posizione</button><p id="photoGps"></p><img id="preview" class="preview"><button onclick="sharePhotoInfo()">Condividi info foto</button></section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

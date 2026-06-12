@@ -1,0 +1,11 @@
+AR Navigation Web App V9 cumulativa
+
+Apri index.html da PC o cellulare.
+
+La V9 contiene tutte le funzioni precedenti della V8 e aggiunge:
+- Grafico maree in formato visivo con curva altezza/ora.
+- Report PDF maree con grafico, estremi e altezze indicative.
+- Condivisione del PDF tramite menu condivisione del dispositivo, compatibile con WhatsApp dove supportato.
+- Fallback: se il browser non permette condivisione diretta file, il PDF viene scaricato e viene aperto WhatsApp con messaggio pronto.
+
+Nota: per generare il PDF serve connessione internet per caricare la libreria jsPDF via CDN.
